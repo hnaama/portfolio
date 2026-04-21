@@ -1,367 +1,3 @@
-<!-- <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hamza NAAMA · Game Designer & Systems Engineer</title>
-<meta name="description" content="Game Designer & Low-Level Systems Engineer. Specialist in Custom Engines & Graphics.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,700;1,300&family=VT323&display=swap" rel="stylesheet">
-<style>
-/* ════════════════════════════════════════════════════════
-   TOKENS (Colors adjusted for a slightly deeper "Engine" feel)
-════════════════════════════════════════════════════════ */
-:root {
-  --bg:         #060b10;
-  --bg2:        #0a1018;
-  --surface:    #0e1620;
-  --surface2:   #132030;
-  --border:     #18293a;
-  --border2:    #243d55;
-  --green:      #00ff87;
-  --green-d:    #00cc6a;
-  --green-glow: rgba(0,255,135,0.08);
-  --amber:      #ffb300;
-  --cyan:       #00d4ff;
-  --text:       #7a99b0;
-  --text-mid:   #a8c0d0;
-  --text-hi:    #deeaf2;
-  --mono:       'IBM Plex Mono', 'Courier New', monospace;
-  --vt:         'VT323', monospace;
-}
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
-
-/* ════════════════════════════════════════════════════════
-   BASE & EFFECTS
-════════════════════════════════════════════════════════ */
-::selection { background: var(--green); color: var(--bg); }
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: var(--bg); }
-::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
-
-body {
-  font-family: var(--mono);
-  background: var(--bg);
-  color: var(--text);
-  overflow-x: hidden;
-  min-height: 100vh;
-}
-
-body::before {
-  content: '';
-  position: fixed; inset: 0;
-  background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.07) 3px, rgba(0,0,0,0.07) 4px);
-  pointer-events: none; z-index: 9990;
-}
-
-#circuit-bg {
-  position: fixed; inset: 0; z-index: 1; pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg stroke='%2300ff87' stroke-opacity='0.15' fill='none'%3E%3Cpath stroke-width='1' d='M20 20 l20 20 h40 l20 -20 M140 140 l-20 -20 h-40 l-20 20' /%3E%3Ccircle cx='20' cy='20' r='3' fill='%2300ff87' fill-opacity='0.1'/%3E%3C/g%3E%3C/svg%3E");
-  -webkit-mask-image: radial-gradient(circle 300px at var(--mouse-x, -500px) var(--mouse-y, -500px), black 0%, transparent 100%);
-  mask-image: radial-gradient(circle 300px at var(--mouse-x, -500px) var(--mouse-y, -500px), black 0%, transparent 100%);
-}
-
-/* ════════════════════════════════════════════════════════
-   BOOT SCREEN
-════════════════════════════════════════════════════════ */
-#boot {
-  position: fixed; inset: 0; background: var(--bg);
-  display: flex; flex-direction: column; justify-content: center;
-  align-items: flex-start; padding: 5vw; z-index: 9999;
-}
-#boot.out { opacity: 0; pointer-events: none; transition: 0.8s; }
-.boot-logo { font-family: var(--vt); font-size: clamp(20px, 3.2vw, 42px); color: var(--green); margin-bottom: 20px; white-space: pre; }
-.boot-log { font-size: 13px; line-height: 2; }
-.boot-entry { display: block; opacity: 0; animation: entryIn 0.1s forwards; }
-@keyframes entryIn { to { opacity: 1; } }
-.ok { color: var(--green); }
-.info { color: var(--text-hi); }
-.boot-cursor { display: inline-block; width: 10px; height: 16px; background: var(--green); animation: blink 0.75s infinite; }
-@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
-
-/* ════════════════════════════════════════════════════════
-   SITE LAYOUT
-════════════════════════════════════════════════════════ */
-#site { display: none; position: relative; z-index: 10; }
-#nav {
-  position: sticky; top: 0; z-index: 500; height: 48px;
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 0 5%; background: rgba(6,11,16,0.85);
-  backdrop-filter: blur(12px); border-bottom: 1px solid var(--border);
-}
-.nav-brand { font-family: var(--vt); font-size: 24px; color: var(--green); letter-spacing: 2px; }
-.nav-links { display: flex; gap: 20px; }
-.nav-links a { font-size: 11px; text-transform: uppercase; color: var(--text); text-decoration: none; }
-.nav-links a:hover, .nav-links a.active { color: var(--green); }
-
-.wrap { max-width: 1000px; margin: 0 auto; padding: 0 40px; }
-#hero { padding: 80px 0; border-bottom: 1px dashed var(--border2); }
-.hero-tag { font-size: 11px; color: var(--green-d); letter-spacing: 2px; margin-bottom: 10px; }
-.hero-name { font-family: var(--vt); font-size: clamp(40px, 8vw, 80px); color: var(--text-hi); line-height: 1; margin-bottom: 15px; }
-.hero-role { font-size: 14px; color: var(--green); margin-bottom: 30px; }
-.hero-links a {
-  font-size: 12px; color: var(--text-mid); text-decoration: none;
-  padding: 8px 15px; border: 1px solid var(--border2); margin-right: 10px;
-  transition: 0.3s;
-}
-.hero-links a:hover { background: var(--green); color: var(--bg); }
-
-/* SECTIONS */
-.section { padding: 60px 0; border-bottom: 1px solid var(--border); }
-.sec-label { display: flex; align-items: center; margin-bottom: 30px; }
-.sec-cmd { color: var(--green); font-size: 13px; font-weight: bold; }
-.sec-rule { flex: 1; height: 1px; margin-left: 15px; background: linear-gradient(90deg, var(--border2), transparent); }
-
-/* CARDS */
-.card {
-  background: var(--surface); border: 1px solid var(--border);
-  padding: 25px; margin-bottom: 20px; border-radius: 4px;
-  transition: 0.3s;
-}
-.card:hover { border-color: var(--green-d); transform: translateY(-2px); }
-.card-title { font-size: 16px; color: var(--text-hi); font-weight: bold; display: block; margin-bottom: 5px; }
-.card-sub { font-size: 11px; color: var(--cyan); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px; display: block; }
-.card-date { font-size: 11px; float: right; color: var(--amber); }
-ul.pts { list-style: none; margin-top: 10px; }
-ul.pts li { font-size: 13px; margin-bottom: 8px; padding-left: 15px; position: relative; line-height: 1.6; }
-ul.pts li::before { content: '>'; position: absolute; left: 0; color: var(--green); }
-
-/* SKILLS GRID */
-.skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
-.skill-box { background: var(--surface); border: 1px solid var(--border); padding: 20px; }
-.skill-box h3 { font-size: 11px; color: var(--green); margin-bottom: 15px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
-.tags { display: flex; flex-wrap: wrap; gap: 8px; }
-.tag { font-size: 10px; background: var(--surface2); padding: 4px 8px; border: 1px solid var(--border); color: var(--text-hi); }
-
-@media (max-width: 600px) { .nav-links { display: none; } .card-date { float: none; display: block; margin-bottom: 10px; } }
-</style>
-</head>
-<body>
-
-<div id="circuit-bg"></div>
-
-<div id="boot">
-  <pre class="boot-logo" id="boot-logo"></pre>
-  <div class="boot-log" id="boot-log">
-    <span class="boot-cursor"></span>
-  </div>
-</div>
-
-<div id="site">
-  <nav id="nav">
-    <span class="nav-brand">H_NAAMA</span>
-    <div class="nav-links">
-      <a href="#about">/about</a>
-      <a href="#experience">/exp</a>
-      <a href="#projects">/projects</a>
-      <a href="#skills">/stack</a>
-    </div>
-    <div class="nav-right" style="font-size:11px;">[ SYSTEM READY ]</div>
-  </nav>
-
-  <div class="wrap">
-    <section id="hero">
-      <div class="hero-tag">// graphics & systems engineer · v2026</div>
-      <h1 class="hero-name">HAMZA NAAMA</h1>
-      <div class="hero-role">Game Designer & Low-Level Systems Specialist</div>
-      <div class="hero-links">
-        <a href="mailto:naamahamza11@gmail.com">[ Email:naamahamza11@gmail.com ]</a>
-        <a href="tel:+2120708294530">[ +212 0708294530 ]</a>
-      </div>
-    </section>
-
-    <section id="about" class="section">
-      <div class="sec-label">
-        <span class="sec-cmd">cat profile.txt</span>
-        <div class="sec-rule"></div>
-      </div>
-      <p id="about-text" style="line-height: 1.8; color: var(--text-hi); font-size: 14px;"></p>
-    </section>
-
-	<section id="experience" class="section">
-		<div class="sec-label">
-		  <span class="sec-cmd">ls -la /work/history</span>
-		  <div class="sec-rule"></div>
-		</div>
-	  
-		<div class="card">
-		  <span class="card-date">6 Months</span>
-		  <span class="card-title">Software Engineer Intern · UM6P CoreLabs</span>
-		  <span class="card-sub">VR & Web Systems</span>
-		  <ul class="pts">
-			<li>Developed VR fire safety training simulation with optimized assets and real-time physics.</li>
-			<li>Reduced polygon counts by 40% to meet VR performance and comfort standards.</li>
-			<li>Built Progressive Web Applications for LIMS and RIMS with QR tracking and offline functionality.</li>
-			<li>Optimized application performance, reducing bundle sizes by 40% and improving load times.</li>
-		  </ul>
-		</div>
-	  
-		<div class="card">
-		  <span class="card-date">2 Years (Part-time)</span>
-		  <span class="card-title">First LEGO League Robotics Coach · Open Minds UM6P</span>
-		  <span class="card-sub">Robotics & Mentorship</span>
-		  <ul class="pts">
-			<li>Mentored student teams in designing, building, and programming autonomous robots for competition.</li>
-			<li>Provided technical guidance on mechanical design and logic optimization for mission efficiency.</li>
-			<li>Fostered teamwork and problem-solving skills through hands-on robotics challenges.</li>
-		  </ul>
-		</div>
-	  </section>
-
-    <section id="projects" class="section">
-      <div class="sec-label">
-        <span class="sec-cmd">./run_demos.sh</span>
-        <div class="sec-rule"></div>
-      </div>
-    
-      <div class="card">
-        <a href="https://github.com/hnaama/CPU-Vs-GPU" target="_blank" class="card-date" style="text-decoration:none; color:var(--green);">[ CHECK_REPO ]</a>
-        <span class="card-title">Software Renderer: CPU vs GPU Learning Course</span>
-        <span class="card-sub">C++ / SDL2 / OpenGL / Architecture Education</span>
-        <ul class="pts">
-          <li>Built a hands-on comparison tool to demonstrate rasterization pipelines on CPU vs. GPU.</li>
-          <li>Implemented pixel-level software rasterization to identify sequential CPU bottlenecks.</li>
-          <li>Features real-time switching between CPU paths, SDL GPU paths, and OpenGL shaders.</li>
-          <li>Visualizes performance scaling for fractals, OBJ meshes, and full-screen effects.</li>
-        </ul>
-      </div>
-    
-      <div class="card">
-        <span class="card-date" style="color: var(--amber);">[ IN DEVELOPMENT ]</span>
-        <span class="card-title">Bloody Path (2D platformer)</span>
-        <span class="card-sub">C++ / OpenGL / Procedural Generation</span>
-        <ul class="pts">
-          <li>From-scratch 2D platformer featuring procedurally generated maps for unique runs.</li>
-          <li>Custom rendering pipeline, memory management, and core engine systems.</li>
-        </ul>
-      </div>
-    
-      <div class="card">
-        <a href="https://github.com/hnaama/tile-based-game-engine" target="_blank" class="card-date" style="text-decoration:none; color:var(--green);">[ CHECK_REPO ]</a>
-        <span class="card-title">Tile-Based Game Engine</span>
-        <span class="card-sub">C++ / OpenGL / ARM-Optimised</span>
-        <ul class="pts">
-          <li>Optimized for ARM processors with hardware-accelerated rendering.</li>
-          <li>Provides an intuitive API for roguelikes, RPGs, and platformers.</li>
-        </ul>
-      </div>
-    
-      <div class="card">
-        <a href="https://github.com/hnaama/IOT" target="_blank" class="card-date" style="text-decoration:none; color:var(--green);">[ CHECK_REPO ]</a>
-        <span class="card-title">Inception-of-Things (IoT)</span>
-        <span class="card-sub">DevOps / Kubernetes / K3s</span>
-        <ul class="pts">
-          <li>Provisioned two-node K3s cluster using Vagrant and automated configuration.</li>
-          <li>Built GitOps CI/CD pipeline with Argo CD, automating deployments to Docker Hub.</li>
-        </ul>
-      </div>
-    </section>
-    <section id="skills" class="section">
-      <div class="sec-label">
-        <span class="sec-cmd">grep "proficiency" /etc/stack</span>
-        <div class="sec-rule"></div>
-      </div>
-      <div class="skills-grid">
-        <div class="skill-box">
-          <h3>Languages</h3>
-          <div class="tags">
-            <span class="tag">C++</span><span class="tag">C</span><span class="tag">JavaScript</span>
-            <span class="tag">Python</span><span class="tag">TypeScript</span>
-          </div>
-        </div>
-        <div class="skill-box">
-          <h3>Graphics & Game</h3>
-          <div class="tags">
-            <span class="tag">OpenGL</span><span class="tag">Vulkan</span><span class="tag">CUDA</span>
-            <span class="tag">Unreal Engine 5.4</span><span class="tag">Blender</span>
-          </div>
-        </div>
-        <div class="skill-box">
-          <h3>Systems & Backend</h3>
-          <div class="tags">
-            <span class="tag">Memory Management</span><span class="tag">Docker</span>
-            <span class="tag">Kubernetes</span><span class="tag">Django</span><span class="tag">Next.js</span>
-          </div>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <footer style="padding: 40px 0; text-align: center; font-size: 11px; opacity: 0.6;">
-    <p>© 2026 Hamza NAAMA · Built with Custom Engine Philosophy</p>
-  </footer>
-</div>
-
-<script>
-/* MOUSE TRACKING */
-document.addEventListener('mousemove', e => {
-  document.body.style.setProperty('--mouse-x', `${e.clientX}px`);
-  document.body.style.setProperty('--mouse-y', `${e.clientY}px`);
-});
-
-const ASCII_LOGO = `
-  _  _  _  _   _    _    __  __   _   
- | || || \\| | / \\  / \\  |  \\/  | / \\  
- | __ || .  |/ _ \\/ _ \\ | |\\/| |/ _ \\ 
- |_||_||_|\\_/_/ \\_/_/ \\_\\|_|  |_/_/ \\_\\
- [ SYSTEM ARCHITECTURE : HNAAMA ]\n\n`;
-
-const LOGS = [
-  { cls:'ok',   t:'[  OK  ] Initializing Render Pipeline...' },
-  { cls:'ok',   t:'[  OK  ] Loading C++/OpenGL Shaders...' },
-  { cls:'info', t:'$ Booting 1337/42 School Environment...' },
-  { cls:'ok',   t:'[  OK  ] ARM Optimization modules loaded.' },
-  { cls:'ok',   t:'[  OK  ] Procedural Gen seed generated.' },
-];
-
-async function boot() {
-  const logo = document.getElementById('boot-logo');
-  for (let char of ASCII_LOGO) {
-    logo.textContent += char;
-    await new Promise(r => setTimeout(r, 30)); 
-  }
-
-  const log = document.getElementById('boot-log');
-  const cur = log.querySelector('.boot-cursor');
-
-  for (let e of LOGS) {
-    const s = document.createElement('span');
-    s.className = 'boot-entry ' + e.cls;
-    s.textContent = e.t;
-    cur.before(s);
-    await new Promise(r => setTimeout(r, 600)); 
-  }
-
-  await new Promise(r => setTimeout(r, 1500)); 
-
-  document.getElementById('boot').classList.add('out');
-  setTimeout(() => {
-    document.getElementById('boot').style.display = 'none';
-    document.getElementById('site').style.display = 'block';
-    typeAbout();
-  }, 800);
-}
-
-const ABOUT = "I'm a Software Engineering student at 1337/42 School with a focus on low-level systems, custom game engines, and high-performance rendering. Building engines and rendering pipelines from scratch — from software renderers to ARM-optimized tile engines — means I understand how everything works under the hood. That foundation makes optimization come naturally and lets me get comfortable with any engine quickly.";
-
-function typeAbout() {
-  const target = document.getElementById('about-text');
-  let i = 0;
-  const tick = () => {
-    if (i < ABOUT.length) {
-      target.textContent += ABOUT[i++];
-      setTimeout(tick, 15);
-    }
-  };
-  tick();
-}
-
-window.addEventListener('load', boot);
-</script>
-</body>
-</html> -->
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -461,10 +97,17 @@ body::before {
 .hero-tag { font-size: 11px; color: var(--green-d); letter-spacing: 2px; margin-bottom: 10px; }
 .hero-name { font-family: var(--vt); font-size: clamp(40px, 8vw, 80px); color: var(--text-hi); line-height: 1; margin-bottom: 15px; }
 .hero-role { font-size: 14px; color: var(--green); margin-bottom: 30px; }
+.hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
 .hero-links a {
   font-size: 12px; color: var(--text-mid); text-decoration: none;
-  padding: 8px 15px; border: 1px solid var(--border2); margin-right: 10px;
+  padding: 8px 15px; border: 1px solid var(--border2);
   transition: 0.3s;
+  word-break: break-all;
+  min-width: 0;
 }
 .hero-links a:hover { background: var(--green); color: var(--bg); }
 
@@ -527,7 +170,14 @@ ul.pts li::before { content: '>'; position: absolute; left: 0; color: var(--gree
 .tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .tag { font-size: 10px; background: var(--surface2); padding: 4px 8px; border: 1px solid var(--border); color: var(--text-hi); }
 
-@media (max-width: 600px) { .nav-links { display: none; } .card-date { float: none; display: block; margin-bottom: 10px; } }
+@media (max-width: 600px) {
+  .nav-links { display: none; }
+  .card-date { float: none; display: block; margin-bottom: 10px; }
+  .wrap { padding: 0 20px; }
+  #hero { padding: 50px 0; }
+  .hero-links { flex-direction: column; }
+  .hero-links a { font-size: 11px; padding: 10px 12px; word-break: break-all; }
+}
 </style>
 </head>
 <body>
@@ -559,7 +209,7 @@ ul.pts li::before { content: '>'; position: absolute; left: 0; color: var(--gree
       <h1 class="hero-name">HAMZA NAAMA</h1>
       <div class="hero-role">Game Designer & Low-Level Systems Specialist</div>
       <div class="hero-links">
-        <a href="mailto:naamahamza11@gmail.com">[ naamahamza11@gmail.com ]</a>
+        <a href="mailto:naamahamza11@gmail.com">[ Email:naamahamza11@gmail.com ]</a>
         <a href="tel:+2120708294530">[ +212 0708294530 ]</a>
       </div>
     </section>
